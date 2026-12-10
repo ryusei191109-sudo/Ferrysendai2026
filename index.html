@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="robots" content="noindex, nofollow">
+  <title>きそ洋上シアター＆仙台ソロ旅 サポート</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #162032;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.2);
+      --amber: #f59e0b;
+      --green: #10b981;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 76px 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 17, 32, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .header-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .top-btn {
+      background: var(--surface-2);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.72rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .top-btn.active {
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--amber);
+      border-color: var(--amber);
+    }
+    .top-btn.lock-setup {
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+
+    /* Simulator Bar */
+    #sim-bar {
+      display: none;
+      background: #1c1917;
+      border-bottom: 1px solid var(--amber);
+      padding: 10px 16px;
+      font-size: 0.8rem;
+    }
+    #sim-bar.open { display: block; }
+    .sim-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    #sim-bar input[type="datetime-local"] {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px;
+      font-size: 0.8rem;
+      flex: 1;
+    }
+    .sim-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    /* Modals & Lock Overlay */
+    .overlay-screen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: var(--bg);
+      padding: 24px 18px;
+      align-items: center;
+      justify-content: center;
+    }
+    .overlay-screen.open {
+      display: flex;
+    }
+    .modal-screen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(11, 17, 32, 0.88);
+      backdrop-filter: blur(6px);
+      padding: 20px 16px;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-screen.open {
+      display: flex;
+    }
+    .dialog-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    }
+    .dialog-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin: 0 0 8px 0;
+      color: var(--accent);
+    }
+    .dialog-desc {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      margin: 0 0 14px 0;
+    }
+    .dialog-input {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 1rem;
+      margin-bottom: 12px;
+    }
+    .dialog-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .dialog-btn-primary {
+      width: 100%;
+      background: var(--accent);
+      color: #0b1120;
+      border: none;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .dialog-btn-sub {
+      width: 100%;
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.85rem;
+      margin-top: 8px;
+      cursor: pointer;
+    }
+    .error-msg {
+      color: var(--danger);
+      font-size: 0.82rem;
+      margin-bottom: 10px;
+      min-height: 1.2em;
+    }
+
+    main {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Live Status Card */
+    .status-card {
+      background: linear-gradient(135deg, #162032 0%, #0f172a 100%);
+      border: 1px solid var(--accent);
+      box-shadow: 0 0 20px var(--accent-glow);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .status-label {
+      font-size: 0.75rem;
+      color: var(--accent);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .status-now {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 6px 0 4px;
+    }
+    .status-next {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .countdown-num {
+      color: var(--amber);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Quick Links */
+    .links-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .link-chip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      padding: 10px 8px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-align: center;
+    }
+    .link-chip:active { background: var(--surface-2); }
+
+    /* Day Filter */
+    .day-filter {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+    }
+    .day-btn {
+      flex: 1;
+      background: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .day-btn.active {
+      background: var(--accent);
+      color: #0b1120;
+      border-color: var(--accent);
+    }
+
+    /* Timeline */
+    .timeline-list {
+      position: relative;
+      padding-left: 18px;
+    }
+    .timeline-list::before {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background: var(--border);
+    }
+    .day-divider {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 18px 0 10px -18px;
+      padding: 4px 10px;
+      background: var(--surface-2);
+      border-radius: 6px;
+      display: inline-block;
+    }
+    .tl-item {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      transition: opacity 0.2s;
+    }
+    .tl-item::before {
+      content: "";
+      position: absolute;
+      left: -17px;
+      top: 16px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      border: 2px solid var(--text-muted);
+    }
+    .tl-item.past { opacity: 0.52; }
+    .tl-item.past::before {
+      background: var(--green);
+      border-color: var(--green);
+    }
+    .tl-item.current {
+      border-color: var(--accent);
+      background: #13253d;
+      box-shadow: 0 0 14px var(--accent-glow);
+    }
+    .tl-item.current::before {
+      background: var(--accent);
+      border-color: #fff;
+      box-shadow: 0 0 8px var(--accent);
+    }
+    .tl-time {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      justify-content: space-between;
+    }
+    .tl-badge {
+      font-size: 0.68rem;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--accent);
+      color: #0b1120;
+      font-weight: 700;
+    }
+    .tl-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin: 3px 0;
+    }
+    .tl-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin: 0;
+      white-space: pre-line;
+    }
+
+    /* Checklist */
+    .progress-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+    .progress-pct {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--green);
+      font-variant-numeric: tabular-nums;
+    }
+    .progress-track {
+      height: 10px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .add-item-form {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .add-item-form select,
+    .add-item-form input {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.88rem;
+    }
+    .add-item-form select { width: 100%; }
+    .add-item-form input { flex: 1; min-width: 160px; }
+    .add-btn {
+      background: var(--accent);
+      color: #0b1120;
+      border: none;
+      border-radius: 8px;
+      padding: 0 16px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .cat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .cat-header {
+      background: var(--surface-2);
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      color: var(--accent);
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      padding: 11px 14px;
+      border-top: 1px solid var(--border);
+      gap: 10px;
+    }
+    .check-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--green);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .check-text {
+      flex: 1;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .check-row.done .check-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+    .del-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      padding: 4px 8px;
+      cursor: pointer;
+    }
+    .del-btn:active { color: var(--danger); }
+
+    .reset-area {
+      text-align: right;
+      margin-top: 10px;
+    }
+    .reset-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    /* Memo */
+    .memo-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .memo-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    #memo-textarea {
+      width: 100%;
+      min-height: 55vh;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      resize: vertical;
+      font-family: inherit;
+    }
+    #memo-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    /* Bottom Nav */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      z-index: 30;
+    }
+    .nav-btn {
+      flex: 1;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-btn .icon { font-size: 1.25rem; }
+    .nav-btn.active { color: var(--accent); }
+  </style>
+</head>
+<body>
+
+  <!-- 暗号化ロック解除画面（ロック済みHTMLを初回開いた時のみ表示） -->
+  <div id="lock-overlay" class="overlay-screen">
+    <div class="dialog-card">
+      <h2 class="dialog-title">🔒 合言葉を入力</h2>
+      <p class="dialog-desc">この旅メモは暗号化されています。1度解除するとこの端末に保存され、次回からは入力不要で開けます。</p>
+      <form id="unlock-form">
+        <input type="password" id="unlock-pass" class="dialog-input" placeholder="合言葉を入力..." required="">
+        <div id="unlock-error" class="error-msg"></div>
+        <button type="submit" class="dialog-btn-primary">ロックを解除して開く</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- PC用：暗号化済みHTML生成モーダル -->
+  <div id="encrypt-modal" class="modal-screen">
+    <div class="dialog-card">
+      <h2 class="dialog-title">🔒 公開用ロック付きHTMLの作成</h2>
+      <p class="dialog-desc">設定した合言葉で予定・持ち物データを完全に暗号化した <code>index.html</code> をダウンロードします。GitHub Pagesにはダウンロードした方をアップしてください。</p>
+      <form id="encrypt-form">
+        <input type="text" id="encrypt-pass" class="dialog-input" placeholder="好きな合言葉（例: sendai2026）" required="">
+        <div id="encrypt-error" class="error-msg"></div>
+        <button type="submit" class="dialog-btn-primary">暗号化済み index.html をダウンロード</button>
+        <button type="button" id="encrypt-cancel" class="dialog-btn-sub">閉じる</button>
+      </form>
+    </div>
+  </div>
+
+  <header>
+    <div class="header-title">🚢 仙台ソロ旅 2026</div>
+    <div class="header-actions">
+      <button id="encrypt-open-btn" class="top-btn lock-setup" style="display: none;">🔒 公開用ロック作成</button>
+      <button id="sim-toggle" class="top-btn">⏱ テスト</button>
+    </div>
+  </header>
+
+  <div id="sim-bar">
+    <div>シミュレート時刻（テスト用）：</div>
+    <div class="sim-row">
+      <input type="datetime-local" id="sim-input" value="2026-12-24T19:30">
+      <button class="sim-btn" id="sim-apply">適用</button>
+      <button class="sim-btn" id="sim-reset">現在時刻に戻す</button>
+    </div>
+  </div>
+
+  <main>
+    <!-- TAB 1: TIMELINE -->
+    <section id="tab-timeline" class="tab-panel active">
+      <div class="status-card">
+        <div class="status-label">
+          <span id="status-mode">LIVE STATUS</span>
+          <span id="clock-display">12/10 21:35</span>
+        </div>
+        <div class="status-now" id="status-now">出発前（準備期間）</div>
+        <div class="status-next" id="status-next">出発（名駅到着＆コインロッカー）まで あと <span class="countdown-num">13日 17時間 54分</span></div>
+      </div>
+
+      <div class="links-grid">
+        <a class="link-chip" href="https://www.taiheiyo-ferry.co.jp/unkou/" target="_blank" rel="noopener">🌊 太平洋フェリー運航</a>
+        <a class="link-chip" href="https://www.vesselfinder.com/?name=KISO" target="_blank" rel="noopener">📍 きそ現在地 (AIS)</a>
+        <a class="link-chip" href="https://traininfo.jreast.co.jp/train_info/shinkansen.aspx" target="_blank" rel="noopener">🚄 東北新幹線 運行</a>
+        <a class="link-chip" href="https://traininfo.jr-central.co.jp/shinkansen/pc/ja/index.html" target="_blank" rel="noopener">🚅 東海道新幹線 運行</a>
+      </div>
+
+      <div class="day-filter">
+        <button class="day-btn active" data-day="all">全日程</button>
+        <button class="day-btn" data-day="12/24">12/24(木)</button>
+        <button class="day-btn" data-day="12/25">12/25(金)</button>
+        <button class="day-btn" data-day="12/26">12/26(土)</button>
+      </div>
+
+      <div id="timeline-container" class="timeline-list"></div>
+    </section>
+
+    <!-- TAB 2: CHECKLIST -->
+    <section id="tab-checklist" class="tab-panel">
+      <div class="progress-box">
+        <div class="progress-header">
+          <span style="font-weight:700; font-size:0.9rem;">準備の進捗</span>
+          <span><span class="progress-pct" id="progress-pct">0%</span> <small id="progress-count" style="color:var(--text-muted);">(0/18)</small></span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <form class="add-item-form" id="add-form">
+        <select id="add-cat"></select>
+        <input type="text" id="add-text" placeholder="項目を追加..." required="">
+        <button type="submit" class="add-btn">追加</button>
+      </form>
+
+      <div id="checklist-container"></div>
+
+      <div class="reset-area">
+        <button id="reset-checklist" class="reset-btn">初期リストに戻す</button>
+      </div>
+    </section>
+
+    <!-- TAB 3: MEMO -->
+    <section id="tab-memo" class="tab-panel">
+      <div class="memo-box">
+        <div class="memo-meta">
+          <span>📝 フリーメモ（自動保存）</span>
+          <span id="memo-status">保存済み</span>
+        </div>
+        <textarea id="memo-textarea" placeholder="牛タン屋の候補、お土産、予約番号、思いついたことなどを自由にメモ..."></textarea>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-target="tab-timeline">
+      <span class="icon">🕒</span>
+      <span>タイムライン</span>
+    </button>
+    <button class="nav-btn" data-target="tab-checklist">
+      <span class="icon">✅</span>
+      <span>持ち物・準備</span>
+    </button>
+    <button class="nav-btn" data-target="tab-memo">
+      <span class="icon">📝</span>
+      <span>メモ</span>
+    </button>
+  </nav>
+
+  <!-- 旅データ本体（公開用ロック作成ボタンを押すと、この中身が暗号文に置き換わります） -->
+  <script id="raw-data" type="application/json" data-locked="1">{"salt":"NKLXGUxmbSEWMElsBY9o8A==","iv":"tvrMy04qqpJtk7zo","cipher":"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"}</script>
+
+  <script>
+    const STORAGE_KEYS = {
+      unlockedData: "ferry_app_unlocked_payload_v1",
+      checklist: "ferry_app_checklist_v1",
+      memo: "ferry_app_memo_v1"
+    };
+
+    let APP_DATA = null;
+    let checklist = [];
+    let selectedDay = "all";
+    let simulatedDate = null;
+
+    // ==========================================
+    // Web Crypto (AES-GCM + PBKDF2)
+    // ==========================================
+    function bufToBase64(buffer) {
+      const bytes = new Uint8Array(buffer);
+      let binary = "";
+      for (let i = 0; i < bytes.byteLength; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary);
+    }
+
+    function base64ToBuf(base64) {
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return bytes.buffer;
+    }
+
+    async function deriveKey(password, salt) {
+      const enc = new TextEncoder();
+      const keyMaterial = await crypto.subtle.importKey(
+        "raw",
+        enc.encode(password),
+        "PBKDF2",
+        false,
+        ["deriveKey"]
+      );
+      return crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt, iterations: 100000, hash: "SHA-256" },
+        keyMaterial,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt", "decrypt"]
+      );
+    }
+
+    async function encryptJson(obj, password) {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await deriveKey(password, salt);
+      const encoded = new TextEncoder().encode(JSON.stringify(obj));
+      const cipherBuf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encoded);
+      return {
+        salt: bufToBase64(salt),
+        iv: bufToBase64(iv),
+        cipher: bufToBase64(cipherBuf)
+      };
+    }
+
+    async function decryptJson(payloadObj, password) {
+      const salt = new Uint8Array(base64ToBuf(payloadObj.salt));
+      const iv = new Uint8Array(base64ToBuf(payloadObj.iv));
+      const cipherBuf = base64ToBuf(payloadObj.cipher);
+      const key = await deriveKey(password, salt);
+      const plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, cipherBuf);
+      return JSON.parse(new TextDecoder().decode(plainBuf));
+    }
+
+    // ==========================================
+    // App Boot & Lock Handling
+    // ==========================================
+    function startApp(data) {
+      APP_DATA = data;
+      const savedChecklist = localStorage.getItem(STORAGE_KEYS.checklist);
+      checklist = savedChecklist ? JSON.parse(savedChecklist) : structuredClone(APP_DATA.checklist);
+
+      initCategorySelect();
+      renderChecklist();
+      renderTimeline();
+      setInterval(() => {
+        if (!simulatedDate) renderTimeline();
+      }, 30000);
+    }
+
+    function boot() {
+      const rawEl = document.getElementById("raw-data");
+      const isLocked = rawEl.getAttribute("data-locked") === "1";
+
+      if (!isLocked) {
+        // 未ロック状態（PC編集用）
+        const data = JSON.parse(rawEl.textContent);
+        startApp(data);
+        return;
+      }
+
+      // ロック済みHTMLの場合：すでに端末で解除済みならそのまま起動
+      document.getElementById("encrypt-open-btn").style.display = "none";
+      const cached = localStorage.getItem(STORAGE_KEYS.unlockedData);
+      if (cached) {
+        try {
+          startApp(JSON.parse(cached));
+          return;
+        } catch (e) {
+          localStorage.removeItem(STORAGE_KEYS.unlockedData);
+        }
+      }
+
+      // 初回はロック画面を表示
+      const lockOverlay = document.getElementById("lock-overlay");
+      lockOverlay.classList.add("open");
+
+      document.getElementById("unlock-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const pass = document.getElementById("unlock-pass").value;
+        const errEl = document.getElementById("unlock-error");
+        errEl.textContent = "";
+        try {
+          const encryptedPayload = JSON.parse(rawEl.textContent);
+          const decrypted = await decryptJson(encryptedPayload, pass);
+          localStorage.setItem(STORAGE_KEYS.unlockedData, JSON.stringify(decrypted));
+          lockOverlay.classList.remove("open");
+          startApp(decrypted);
+        } catch (err) {
+          errEl.textContent = "合言葉が違います。もう一度入力してください。";
+        }
+      });
+    }
+
+    // ==========================================
+    // PC用：暗号化済みHTMLエクスポート
+    // ==========================================
+    const encryptModal = document.getElementById("encrypt-modal");
+    document.getElementById("encrypt-open-btn").addEventListener("click", () => {
+      document.getElementById("encrypt-error").textContent = "";
+      encryptModal.classList.add("open");
+    });
+    document.getElementById("encrypt-cancel").addEventListener("click", () => {
+      encryptModal.classList.remove("open");
+    });
+
+    document.getElementById("encrypt-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const pass = document.getElementById("encrypt-pass").value.trim();
+      const errEl = document.getElementById("encrypt-error");
+      if (!pass) return;
+
+      try {
+        const encryptedObj = await encryptJson(APP_DATA, pass);
+
+        // 現在のDOMをクローンし、動的描画部分と生データをクリーンに置換
+        const clone = document.documentElement.cloneNode(true);
+        clone.querySelector("#timeline-container").innerHTML = "";
+        clone.querySelector("#checklist-container").innerHTML = "";
+        clone.querySelector("#add-cat").innerHTML = "";
+        clone.querySelector("#memo-textarea").textContent = "";
+        clone.querySelector("#lock-overlay").classList.remove("open");
+        clone.querySelector("#encrypt-modal").classList.remove("open");
+        clone.querySelector("#sim-bar").classList.remove("open");
+        clone.querySelector("#encrypt-open-btn").style.display = "none";
+
+        clone.querySelectorAll(".nav-btn").forEach((b, i) => b.classList.toggle("active", i === 0));
+        clone.querySelectorAll(".tab-panel").forEach((p, i) => p.classList.toggle("active", i === 0));
+
+        const cloneRaw = clone.querySelector("#raw-data");
+        cloneRaw.setAttribute("data-locked", "1");
+        cloneRaw.textContent = JSON.stringify(encryptedObj);
+
+        const finalHtml = "<!DOCTYPE html>\n" + clone.outerHTML;
+        const blob = new Blob([finalHtml], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "index.html";
+        a.click();
+        URL.revokeObjectURL(url);
+
+        encryptModal.classList.remove("open");
+      } catch (err) {
+        errEl.textContent = "暗号化に失敗しました（ChromeまたはEdgeで開いてお試しください）。";
+      }
+    });
+
+    // ==========================================
+    // Tabs
+    // ==========================================
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.target).classList.add("active");
+        window.scrollTo({ top: 0, behavior: "instant" });
+      });
+    });
+
+    // ==========================================
+    // Time & Simulator
+    // ==========================================
+    function getNow() {
+      return simulatedDate ? new Date(simulatedDate) : new Date();
+    }
+
+    const simToggle = document.getElementById("sim-toggle");
+    const simBar = document.getElementById("sim-bar");
+    const simInput = document.getElementById("sim-input");
+
+    simToggle.addEventListener("click", () => simBar.classList.toggle("open"));
+
+    document.getElementById("sim-apply").addEventListener("click", () => {
+      if (simInput.value) {
+        simulatedDate = new Date(simInput.value);
+        simToggle.classList.add("active");
+        simToggle.textContent = "⏱ テスト中";
+        renderTimeline();
+      }
+    });
+
+    document.getElementById("sim-reset").addEventListener("click", () => {
+      simulatedDate = null;
+      simToggle.classList.remove("active");
+      simToggle.textContent = "⏱ テスト";
+      simBar.classList.remove("open");
+      renderTimeline();
+    });
+
+    function formatCountdown(ms) {
+      if (ms <= 0) return "まもなく";
+      const totalSec = Math.floor(ms / 1000);
+      const d = Math.floor(totalSec / 86400);
+      const h = Math.floor((totalSec % 86400) / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      if (d > 0) return `${d}日 ${h}時間 ${m}分`;
+      if (h > 0) return `${h}時間 ${m}分`;
+      return `${m}分`;
+    }
+
+    // ==========================================
+    // Timeline Rendering
+    // ==========================================
+    document.querySelectorAll(".day-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".day-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedDay = btn.dataset.day;
+        renderTimeline();
+      });
+    });
+
+    function renderTimeline() {
+      if (!APP_DATA) return;
+      const now = getNow();
+      const pad = n => String(n).padStart(2, "0");
+      document.getElementById("clock-display").textContent =
+        `${now.getMonth() + 1}/${now.getDate()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      document.getElementById("status-mode").textContent =
+        simulatedDate ? "TEST MODE" : "LIVE STATUS";
+
+      const list = APP_DATA.schedule;
+      let currentIdx = -1;
+      let nextIdx = -1;
+      for (let i = 0; i < list.length; i++) {
+        const t = new Date(list[i].start);
+        if (now >= t) {
+          currentIdx = i;
+        } else {
+          nextIdx = i;
+          break;
+        }
+      }
+
+      const statusNowEl = document.getElementById("status-now");
+      const statusNextEl = document.getElementById("status-next");
+
+      if (currentIdx === -1) {
+        statusNowEl.textContent = "出発前（準備期間）";
+        const diff = new Date(list[0].start) - now;
+        statusNextEl.innerHTML = `出発（${list[0].title}）まで あと <span class="countdown-num">${formatCountdown(diff)}</span>`;
+      } else if (nextIdx === -1) {
+        statusNowEl.textContent = `🎉 ${list[currentIdx].title}`;
+        statusNextEl.textContent = "全スケジュール完了！お疲れさまでした！";
+      } else {
+        statusNowEl.textContent = `▶ ${list[currentIdx].title}`;
+        const diff = new Date(list[nextIdx].start) - now;
+        const nextTime = list[nextIdx].start.slice(11, 16);
+        statusNextEl.innerHTML = `次：${nextTime} ${list[nextIdx].title} まで あと <span class="countdown-num">${formatCountdown(diff)}</span>`;
+      }
+
+      const container = document.getElementById("timeline-container");
+      container.innerHTML = "";
+      let lastDay = "";
+
+      list.forEach((item, idx) => {
+        if (selectedDay !== "all" && item.day !== selectedDay) return;
+
+        if (item.day !== lastDay) {
+          const div = document.createElement("div");
+          div.className = "day-divider";
+          div.textContent = APP_DATA.dayLabels[item.day] || item.day;
+          container.appendChild(div);
+          lastDay = item.day;
+        }
+
+        const stateClass = idx === currentIdx ? "current" : (idx < currentIdx ? "past" : "");
+        const el = document.createElement("div");
+        el.className = `tl-item ${stateClass}`;
+        const timeStr = item.start.slice(11, 16);
+        el.innerHTML = `
+          <div class="tl-time">
+            <span>${timeStr}</span>
+            ${idx === currentIdx ? '<span class="tl-badge">NOW</span>' : ''}
+          </div>
+          <div class="tl-title">${item.title}</div>
+          <p class="tl-desc">${item.desc}</p>
+        `;
+        container.appendChild(el);
+      });
+    }
+
+    // ==========================================
+    // Checklist
+    // ==========================================
+    function saveChecklist() {
+      localStorage.setItem(STORAGE_KEYS.checklist, JSON.stringify(checklist));
+    }
+
+    function initCategorySelect() {
+      const sel = document.getElementById("add-cat");
+      sel.innerHTML = APP_DATA.categories.map(c => `<option value="${c}">${c}</option>`).join("");
+    }
+
+    function renderChecklist() {
+      if (!APP_DATA) return;
+      const total = checklist.length;
+      const done = checklist.filter(i => i.done).length;
+      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+
+      document.getElementById("progress-pct").textContent = `${pct}%`;
+      document.getElementById("progress-count").textContent = `(${done}/${total})`;
+      document.getElementById("progress-fill").style.width = `${pct}%`;
+
+      const container = document.getElementById("checklist-container");
+      container.innerHTML = "";
+
+      APP_DATA.categories.forEach(cat => {
+        const items = checklist.filter(i => i.cat === cat);
+        if (items.length === 0) return;
+
+        const catDone = items.filter(i => i.done).length;
+        const card = document.createElement("div");
+        card.className = "cat-card";
+        card.innerHTML = `
+          <div class="cat-header">
+            <span>${cat}</span>
+            <span>${catDone}/${items.length}</span>
+          </div>
+        `;
+
+        items.forEach(item => {
+          const row = document.createElement("div");
+          row.className = `check-row ${item.done ? "done" : ""}`;
+          row.innerHTML = `
+            <input type="checkbox" id="chk-${item.id}" ${item.done ? "checked" : ""}>
+            <label class="check-text" for="chk-${item.id}"></label>
+            <button class="del-btn" aria-label="削除">×</button>
+          `;
+          row.querySelector(".check-text").textContent = item.text;
+
+          row.querySelector("input").addEventListener("change", (e) => {
+            item.done = e.target.checked;
+            saveChecklist();
+            renderChecklist();
+          });
+
+          row.querySelector(".del-btn").addEventListener("click", () => {
+            checklist = checklist.filter(x => x.id !== item.id);
+            saveChecklist();
+            renderChecklist();
+          });
+
+          card.appendChild(row);
+        });
+
+        container.appendChild(card);
+      });
+    }
+
+    document.getElementById("add-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const cat = document.getElementById("add-cat").value;
+      const input = document.getElementById("add-text");
+      const text = input.value.trim();
+      if (!text) return;
+
+      checklist.push({ id: "u" + Date.now(), cat, text, done: false });
+      input.value = "";
+      saveChecklist();
+      renderChecklist();
+    });
+
+    document.getElementById("reset-checklist").addEventListener("click", () => {
+      if (confirm("チェック状態と追加項目をすべて初期状態に戻しますか？")) {
+        checklist = structuredClone(APP_DATA.checklist);
+        saveChecklist();
+        renderChecklist();
+      }
+    });
+
+    // ==========================================
+    // Memo
+    // ==========================================
+    const memoArea = document.getElementById("memo-textarea");
+    const memoStatus = document.getElementById("memo-status");
+    memoArea.value = localStorage.getItem(STORAGE_KEYS.memo) || "";
+
+    let memoTimer = null;
+    memoArea.addEventListener("input", () => {
+      memoStatus.textContent = "保存中...";
+      clearTimeout(memoTimer);
+      memoTimer = setTimeout(() => {
+        localStorage.setItem(STORAGE_KEYS.memo, memoArea.value);
+        memoStatus.textContent = "保存済み";
+      }, 300);
+    });
+
+    boot();
+  </script>
+<!-- Code injected by live-server -->
+<script>
+	// <![CDATA[  <-- For SVG support
+	if ('WebSocket' in window) {
+		(function () {
+			function refreshCSS() {
+				var sheets = [].slice.call(document.getElementsByTagName("link"));
+				var head = document.getElementsByTagName("head")[0];
+				for (var i = 0; i < sheets.length; ++i) {
+					var elem = sheets[i];
+					var parent = elem.parentElement || head;
+					parent.removeChild(elem);
+					var rel = elem.rel;
+					if (elem.href && typeof rel != "string" || rel.length == 0 || rel.toLowerCase() == "stylesheet") {
+						var url = elem.href.replace(/(&|\?)_cacheOverride=\d+/, '');
+						elem.href = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_cacheOverride=' + (new Date().valueOf());
+					}
+					parent.appendChild(elem);
+				}
+			}
+			var protocol = window.location.protocol === 'http:' ? 'ws://' : 'wss://';
+			var address = protocol + window.location.host + window.location.pathname + '/ws';
+			var socket = new WebSocket(address);
+			socket.onmessage = function (msg) {
+				if (msg.data == 'reload') window.location.reload();
+				else if (msg.data == 'refreshcss') refreshCSS();
+			};
+			if (sessionStorage && !sessionStorage.getItem('IsThisFirstTime_Log_From_LiveServer')) {
+				console.log('Live reload enabled.');
+				sessionStorage.setItem('IsThisFirstTime_Log_From_LiveServer', true);
+			}
+		})();
+	}
+	else {
+		console.error('Upgrade your browser. This Browser is NOT supported WebSocket for Live-Reloading.');
+	}
+	// ]]>
+</script>
+
+<div id="UMS_TOOLTIP" style="position: absolute; cursor: pointer; z-index: 2147483647; background: transparent; top: -100000px; left: -100000px;"></div><div id="trend_notification_app" class="trend_notification_app_outer"><div id="trend_notification"><div id="trend_notification_con"></div></div></div></body><umsdataelement id="UMSDataElement" style="display: none;"></umsdataelement><div id="tmtoolbar_manual_rating_injected" style="display: none;">init</div><div id="UMSSendDataEventElement" style="display: none;">init</div></html>
